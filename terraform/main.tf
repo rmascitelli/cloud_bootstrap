@@ -42,6 +42,7 @@ resource "google_compute_instance" "vm" {
   tags = ["ansible-managed"]
 }
 
-output "vm_ip" {
-  value = google_compute_instance.vm.network_interface[0].access_config[0].nat_ip
+resource "local_file" "vm_ip_file" {
+  content  = google_compute_instance.vm.network_interface[0].access_config[0].nat_ip
+  filename = "${path.module}/${var.instance_name}-details.txt"
 }
