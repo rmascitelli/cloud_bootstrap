@@ -1,0 +1,5 @@
+project_id = "my-personal-website-474319"
+region     = "us-central1"
+zone       = "us-central1-a"
+ssh_public_key_path = "/mnt/c/Users/mascl/.ssh/leadwood.pub"
+instance_name="charizard"

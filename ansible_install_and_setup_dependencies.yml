@@ -1,0 +1,42 @@
+---
+- name: Setup new GCP VM with Nginx, Certbot, and Docker
+  hosts: gcp_vms
+  become: yes  # run tasks with sudo
+  tasks:
+
+    - name: Update apt repositories
+      apt:
+        update_cache: yes
+        cache_valid_time: 3600
+
+    - name: Install required packages
+      apt:
+        name:
+          - nginx
+          - docker.io
+          - certbot
+          - python3-certbot-nginx
+        state: present
+
+    - name: Enable and start Docker service
+      systemd:
+        name: docker
+        enabled: yes
+        state: started
+
+    - name: Enable and start Nginx
+      systemd:
+        name: nginx
+        enabled: yes
+        state: started
+
+    - name: Copy a sample index.html
+      copy:
+        content: "<h1>Hello from Ansible!</h1>"
+        dest: /var/www/html/index.html
+        mode: '0644'
+
+    - name: Run a setup shell command (example)
+      shell: |
+        echo "Setup complete at $(date)" >> /root/setup.log
+
