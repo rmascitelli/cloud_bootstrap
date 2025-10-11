@@ -2,6 +2,11 @@
 - name: Setup new GCP VM with Nginx, Certbot, and Docker
   hosts: gcp_vms
   become: yes  # run tasks with sudo
+  vars:
+    repo_url: git@github.com:rmascitelli/rmascitelli.github.io.git
+    dest_dir: /opt/my-personal-website
+    my_domain_name: rmascitelli.com
+    project_dir: /mnt/d/Projects/src/github.com/cloud_bootstrap
   tasks:
 
     - name: Update apt repositories
@@ -24,19 +29,55 @@
         enabled: yes
         state: started
 
+    - import_tasks: tasks/install-docker-compose.yml
+    
+    - name: Copy nginx default.conf to VM
+      copy:
+        src: "{{ project_dir }}/nginx/default.conf"
+        dest: /etc/nginx/conf.d/default.conf
+        owner: root
+        group: root
+        mode: '0644'
+      become: yes
+
     - name: Enable and start Nginx
       systemd:
         name: nginx
         enabled: yes
         state: started
 
-    - name: Copy a sample index.html
-      copy:
-        content: "<h1>Hello from Ansible!</h1>"
-        dest: /var/www/html/index.html
-        mode: '0644'
+    - name: Ensure Git is installed
+      apt:
+        name: git
+        state: present
+      become: yes
 
-    - name: Run a setup shell command (example)
-      shell: |
-        echo "Setup complete at $(date)" >> /root/setup.log
+    - name: Clone or update the repository
+      ansible.builtin.git:
+        repo: "{{ repo_url }}"
+        dest: "{{ dest_dir }}"
+        version: main
+        accept_hostkey: yes
+      become: yes
+      become_flags: '-E'
 
+    - name: Run Certbot to fetch TLS certificates (one-time)
+      shell: certbot --nginx -d {{ my_domain_name }} -d {{ my_domain_name }} --agree-tos --non-interactive --email robertmascitelli@gmail.com --no-eff-email
+      args:
+        chdir: "{{ dest_dir }}"
+      register: certbot_result
+      ignore_errors: no
+
+    - name: Print Certbot result
+      debug:
+        var: certbot_result.stdout_lines
+
+    # - name: Start all service containers with docker-compose
+    #   shell: docker-compose up
+    #   args:
+    #     chdir: "{{ dest_dir }}"
+    #   register: compose_result
+
+    # - name: Print docker-compose result
+    #   debug:
+    #     var: compose_result.stdout_lines

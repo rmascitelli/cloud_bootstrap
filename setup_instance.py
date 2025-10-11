@@ -168,7 +168,12 @@ def main():
         except ValueError:
             print("Invalid input.")
             return
+    
+    if choice < 1 or choice > len(instances)+1:
+        print("Invalid choice number.")
+        return
 
+    # Choose existing VM instance
     if (not args.new_instance) and (1 <= choice <= len(instances)):
         chosen = instances[choice - 1]
         instance_name = chosen.get("name", "unknown")
@@ -176,10 +181,7 @@ def main():
         ip_addr = chosen.get("networkInterfaces", [{}])[0].get("accessConfigs", [{}])[0].get("natIP", "N/A")
         print(f"\nYou have chosen '{instance_name}' from region/zone '{zone}'.")
 
-        # Replace IP addr in inventory.ini and run ansible-playbook
-        update_key_val_string(INVENTORY_PATH, "web1 ansible_host", ip_addr)
-        run_cmd_and_print_output(["ansible-playbook", "-i", INVENTORY_PATH, PLAYBOOK_PATH])
-
+    # Setup new VM instance via terraform
     elif args.new_instance or choice == len(instances)+1:
         # Setup new VM using Terraform
         print("\nSetting up new VM using Terraform...")
@@ -211,10 +213,24 @@ def main():
         else:
             with open(ip_file_path, "r") as f:
                 ip_addr = f.read().strip()
-        update_key_val_string(INVENTORY_PATH, "web1 ansible_host", ip_addr)
-        run_cmd_and_print_output(["ansible-playbook", "-i", INVENTORY_PATH, PLAYBOOK_PATH])
-    else:
-        print("Invalid choice number.")
+
+    # Replace IP addr in inventory.ini and run ansible-playbook
+    update_key_val_string(INVENTORY_PATH, "web1 ansible_host", ip_addr)
+    run_cmd_and_print_output(["ansible-playbook", "-i", INVENTORY_PATH, PLAYBOOK_PATH])
+
+    # # First run 'certbot' Docker container to generate SSL certs
+    # print("\nRunning certbot to generate SSL certificates...")
+    # run_cmd_and_print_output(["docker", "run", "-it", "--rm",
+    #     "-v", "./certs:/etc/letsencrypt",
+    #     "-v", "./nginx/conf.d:/etc/nginx/conf.d",
+    #     "-p", "80:80",
+    #     "certbot/certbot", "certonly", "--standalone", "-d", "rmascitelli.com"
+    # ])
+
+    # # Now run docker-compose to start up all necessary containers
+    # # docker compose up -d nginx app postgres grafana
+    # print("\nStarting up Docker containers using docker-compose...")
+    # run_cmd_and_print_output(["docker", "compose", "-f", "./docker-compose.yml", "up", "-d", "nginx", "app", "postgres", "grafana"])
 
 if __name__ == "__main__":
     main()

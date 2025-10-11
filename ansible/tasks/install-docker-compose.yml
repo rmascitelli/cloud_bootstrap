@@ -1,0 +1,20 @@
+---
+- name: Download latest docker-compose binary
+  get_url:
+    url: "https://github.com/docker/compose/releases/latest/download/docker-compose-{{ ansible_system | lower }}-{{ ansible_architecture }}"
+    dest: /usr/local/bin/docker-compose
+    mode: '0755'
+
+- name: Ensure docker-compose is executable
+  file:
+    path: /usr/local/bin/docker-compose
+    mode: '0755'
+    state: file
+
+- name: Verify docker-compose installation
+  command: docker-compose --version
+  register: compose_version
+  changed_when: false
+
+- debug:
+    var: compose_version.stdout

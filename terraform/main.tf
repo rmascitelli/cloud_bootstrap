@@ -30,7 +30,9 @@ resource "google_compute_instance" "vm" {
     network = "default"
 
     access_config {
-      # Assigns a public IP
+      # Assign your reserved static IP here
+      nat_ip = "35.208.144.39"
+      network_tier = "STANDARD"
     }
   }
 
