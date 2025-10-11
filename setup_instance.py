@@ -144,6 +144,11 @@ def list_gcp_instances(project_id):
 def main():
     args = parse_args()
 
+    # Clear SSH keys for the static IP I am using
+    # ssh-keygen -f '/home/robert/.ssh/known_hosts' -R '35.208.144.39'
+    # TODO: Make this dynamic
+    run_cmd_and_print_output(["ssh-keygen", "-f", os.path.expanduser("~/.ssh/known_hosts"), "-R", "35.208.144.39"])    
+
     print(f"Fetching instances for project: {PROJECT_ID}\n")
     if PROJECT_ID == "":
         print("Must set global PROJECT_ID in this file.")
