@@ -6,7 +6,8 @@
     repo_url: git@github.com:rmascitelli/rmascitelli.github.io.git
     dest_dir: /opt/my-personal-website
     my_domain_name: rmascitelli.com
-    project_dir: /mnt/d/Projects/src/github.com/cloud_bootstrap
+    controller_dir: /mnt/d/Projects/src/github.com/cloud_bootstrap
+    project_dir: /mnt/d/Projects/src/github.com/rmascitelli.github.io
   tasks:
 
     - name: Update apt repositories
@@ -33,7 +34,7 @@
     
     - name: Copy nginx default.conf to VM
       copy:
-        src: "{{ project_dir }}/nginx/default.conf"
+        src: "{{ controller_dir }}/nginx/default.conf"
         dest: /etc/nginx/conf.d/default.conf
         owner: root
         group: root
@@ -72,8 +73,18 @@
       debug:
         var: certbot_result.stdout_lines
 
+    # - name: Run just the test app
+    #   shell: PROJECT_DIR={{ project_dir }} docker-compose up -d test-app
+    #   args:
+    #     chdir: "{{ dest_dir }}"
+    #   register: compose_result
+
+    # - name: Print docker-compose result
+    #   debug:
+    #     var: compose_result.stdout_lines
+
     # - name: Start all service containers with docker-compose
-    #   shell: docker-compose up
+    #   shell: PROJECT_DIR={{ project_dir }} docker-compose up -d app postgres grafana
     #   args:
     #     chdir: "{{ dest_dir }}"
     #   register: compose_result
