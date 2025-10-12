@@ -83,12 +83,12 @@
     #   debug:
     #     var: compose_result.stdout_lines
 
-    # - name: Start all service containers with docker-compose
-    #   shell: PROJECT_DIR={{ project_dir }} docker-compose up -d app postgres grafana
-    #   args:
-    #     chdir: "{{ dest_dir }}"
-    #   register: compose_result
+    - name: Start all service containers with docker-compose
+      shell: docker-compose up -d app postgres grafana
+      args:
+        chdir: "{{ dest_dir }}"
+      register: compose_result
 
-    # - name: Print docker-compose result
-    #   debug:
-    #     var: compose_result.stdout_lines
+    - name: Print docker-compose result
+      debug:
+        var: compose_result.stdout_lines

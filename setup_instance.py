@@ -222,7 +222,7 @@ def main():
 
     # Replace IP addr in inventory.ini and run ansible-playbook
     update_key_val_string(INVENTORY_PATH, "web1 ansible_host", ip_addr)
-    run_cmd_and_print_output([f"ANSIBLE_CONFIG={ANSIBLE_CFG_PATH}", "ansible-playbook", "-i", INVENTORY_PATH, PLAYBOOK_PATH])
+    run_cmd_and_print_output(["ansible-playbook", "-i", INVENTORY_PATH, PLAYBOOK_PATH])
 
     # # First run 'certbot' Docker container to generate SSL certs
     # print("\nRunning certbot to generate SSL certificates...")
