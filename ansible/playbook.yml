@@ -8,6 +8,8 @@
     my_domain_name: rmascitelli.com
     controller_dir: /mnt/d/Projects/src/github.com/cloud_bootstrap
     project_dir: /mnt/d/Projects/src/github.com/rmascitelli.github.io
+    docker_logs_dir: /var/log/docker-logs
+    docker_user: leadwood
   tasks:
 
     - name: Update apt repositories
@@ -36,8 +38,17 @@
       copy:
         src: "{{ controller_dir }}/nginx/default.conf"
         dest: /etc/nginx/conf.d/default.conf
-        owner: root
-        group: root
+        owner: "{{ docker_user }}"
+        group: "{{ docker_user }}"
+        mode: '0644'
+      become: yes
+
+    - name: Copy grafana.ini to VM
+      copy:
+        src: "{{ controller_dir }}/grafana/grafana.ini"
+        dest: /etc/grafana/grafana.ini
+        owner: "{{ docker_user }}"
+        group: "{{ docker_user }}"
         mode: '0644'
       become: yes
 
@@ -83,8 +94,16 @@
     #   debug:
     #     var: compose_result.stdout_lines
 
+    - name: Create docker logs directory
+      file:
+        path: "{{ docker_logs_dir }}"
+        state: directory
+        owner: "{{ docker_user }}"
+        group: "{{ docker_user }}"
+        mode: '0755'
+
     - name: Start all service containers with docker-compose
-      shell: docker-compose up -d app postgres grafana
+      shell: docker-compose up -d postgres grafana app
       args:
         chdir: "{{ dest_dir }}"
       register: compose_result
